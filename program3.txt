@@ -1,0 +1,9 @@
+VARIABLES x,y,z;
+INSTRUCTIONS
+x=1;
+y=2*(x+7);
+z=z+1;     // ambiguous
+x=z+y;     // ambiguous
+y=x;       // ambiguous
+
+

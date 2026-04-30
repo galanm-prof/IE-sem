@@ -1,0 +1,53 @@
+An IE program is a sequence of assignments. Each assignment associates an
+integer expression with a variable.
+Integer expressions can contain variables (e.g., z), pre-assigned variables (e.g., z()),
+constants (e.g., 7), additions (e.g., +), subtractions (e.g., -), products (e.g., *),
+and divisions (e.g., /), and subexpressions in parentheses (e.g., (x+1)). Any
+pre-assigned variable is considered initialized to zero.
+
+Example IE program:
+
+VARIABLES x, y, z;
+INSTRUCTIONS
+x=1;
+y=2*(x+7);
+z=z+1;  //ambiguous
+x=z();
+
+----------------------------------------------------------------------------------------------------
+Construct an Antlr/Java v4 visitor for a semantic analyzer capable of detecting
+ambiguous assignments in an IE program.
+An assignment is ambiguous when the assigned expression contains an ambiguous variable. 
+A variable is ambiguous if it is not assigned an integer. In the example program, the
+assignment z=z+1 is ambiguous because the variable z is ambiguous.
+
+For example, running the semantic analyzer on the above program will output the
+following messages:
+
+Assignment z = z + 1 is ambiguous (Instruction 3).
+
+---------------------------------------------------------------------------------------------------
+The visitor must be based on the following grammar:
+
+// Parser Rules
+program: variable_declaration instructions EOF;
+
+variable_declaration: VARIABLES variables SEMI;
+
+variables: IDENT COMMA variables
+   | IDENT
+   ;
+
+instructions: INSTRUCTIONS (assignment)* ;
+
+assignment: IDENT ASSIGN expression SEMI ;
+
+expression: expression (TIMES|DIV|PLUS|MINUS) expression
+   | NUMBER
+   | IDENT OPENPARENTHESIS CLOSEDPARENTHESIS
+   | IDENT
+   | OPENPARENTHESIS expression CLOSEDPARENTHESIS
+   ;
+------------------------------------------------------------------------------------------
+Finally, construct a reasoning containing the main design decisions in order to
+justify that the construction problem has been solved.

@@ -1,0 +1,58 @@
+Reasoning & design decisions
+
+Sequential, single-pass semantics: The problem requires detecting ambiguity
+instruction-by-instruction (an assignment is ambiguous when its expression contains
+an ambiguous variable at that point in program order). Therefore the visitor
+processes the instructions list sequentially and updates a set of initialized variables
+as it sees non-ambiguous assignments. This exactly models the semantics in the sample.
+
+Definition of "initialized":
+
+A variable becomes initialized when it is successfully assigned a non-ambiguous
+expression (i.e., the RHS contains no ambiguous variables at that time).
+
+Any pre-assigned variable — the grammar form IDENT() — is treated as initialized from
+the start (the problem statement explicitly says pre-assigned variables are considered
+initialized to zero).
+
+Variable declarations (the VARIABLES ...; line) do not initialize variables — they only
+introduce names; this matches the example where z is declared but still ambiguous until
+assigned or used as z().
+
+Ambiguity check: The visitor determines whether an expression is ambiguous by recursively
+inspecting its parse subtree:
+
+NUMBER -> not ambiguous.
+
+IDENT() (pre-assigned) -> not ambiguous.
+
+IDENT -> ambiguous if the variable name is not in initialized.
+
+binary operations and parenthesized expressions are ambiguous iff any operand/subexpression
+is ambiguous.
+
+Pretty error messages: To match the example format, the implementation prints
+Assignment <lhs> = <rhs> is ambiguous (Instruction <n>). To preserve the original
+source spacing and formatting in the RHS we obtain the substring using the parser
+token stream (tokens.getText(expr)). If that fails, we fall back to expr.getText().
+
+Robustness & integration: The code uses generated ANTLR4 classes and tokens names
+exactly as in the grammar you supplied (IDENT, NUMBER, OPENPARENTHESIS,
+CLOSEDPARENTHESIS, etc.), so it should plug into your generated parser/lexer without
+modification as long as your grammar file is named INTEXP.g4 and generates
+INTEXPParser / INTEXPBaseVisitor.
+
+Why this solves the problem: The specification asked for a semantic analyzer (visitor)
+capable of detecting ambiguous assignments and printing messages with instruction numbers.
+The provided implementation:
+
+Walks the program in the required program order,
+
+Determines ambiguity with the exact definition (a variable is ambiguous if it is not
+assigned an integer — operationalized as "not in initialized and not pre-assigned"),
+
+Prints messages when ambiguous assignments are detected,
+
+Updates initialization state when assignments are not ambiguous, affecting later
+instructions — thus matching the example where z = z + 1 is ambiguous because z hasn't
+been initialized before instruction 3.

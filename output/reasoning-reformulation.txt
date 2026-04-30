@@ -1,0 +1,14 @@
+Main design decisions, in order:
+
+One ambiguity flag per declared variable.
+The Map<String, Boolean> stores the sentinel for each variable, exactly as required.
+A variable starts ambiguous until it is assigned a non-ambiguous integer expression.
+Expressions return a boolean ambiguity value.
+The visitor computes ambiguity bottom-up: numbers are never ambiguous, a plain
+identifier is ambiguous if its stored flag is true, a pre-assigned form like x() is
+never ambiguous, parentheses just forward the inner result, and binary operators
+propagate ambiguity with logical OR.
+Assignments update memory and report only when needed.
+After evaluating the right-hand side, the visitor writes the result back into the
+left-hand variable and emits a message only when the expression is ambiguous. That
+matches the required semantic check and produces the instruction number in program order.
